@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>متجر TD لمواد الأسنان</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        :root {
+            --primary: #111111;
+            --primary-hover: #333333;
+            --bg: #f4f4f5;
+            --card: #ffffff;
+            --text: #111111;
+            --muted: #71717a;
+            --border: #e4e4e7;
+        }
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background-color: var(--bg); margin: 0; padding: 0; color: var(--text); padding-bottom: 95px; }
+        
+        /* الهيدر العلوي الأسود الفخم */
+        .header {
+            background: linear-gradient(145deg, #18181b, #000000);
+            color: white;
+            padding: 18px 16px 24px;
+            border-radius: 0 0 24px 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .brand { font-size: 21px; font-weight: 900; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+        .brand-logo { background: white; color: black; padding: 2px 8px; border-radius: 6px; font-size: 16px; font-weight: 900; }
+        .user-badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.15); padding: 5px 12px; border-radius: 20px; font-size: 13px; }
+        
+        .search-box {
+            width: 100%; padding: 12px 16px; border-radius: 14px; border: none;
+            outline: none; font-size: 14px; background: #ffffff; color: var(--text);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        /* شريط التصنيفات */
+        .categories-title { padding: 18px 16px 8px; font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 8px; color: var(--text); }
+        .categories-title::before { content: ""; display: inline-block; width: 4px; height: 16px; background: var(--primary); border-radius: 4px; }
+        
+        .categories {
+            display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px 12px;
+            scrollbar-width: none;
+        }
+        .categories::-webkit-scrollbar { display: none; }
+        .cat-chip {
+            background: white; border: 1px solid var(--border); padding: 8px 16px;
+            border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap;
+            cursor: pointer; transition: 0.2s; color: var(--text);
+        }
+        .cat-chip.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2); }
+
+        /* شبكة المنتجات */
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 8px 16px; }
+        .card {
+            background: var(--card); border-radius: 18px; padding: 14px 12px;
+            text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            display: flex; flex-direction: column; justify-content: space-between;
+            border: 1px solid var(--border);
+        }
+        .card-img {
+            width: 60px; height: 60px; margin: 0 auto 10px;
+            background: #f4f4f5; border-radius: 16px; border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center; font-size: 30px;
+        }
+        .card-cat { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+        .card-title { font-weight: 700; font-size: 14px; margin-bottom: 6px; line-height: 1.3; color: var(--text); }
+        .card-price { color: var(--text); font-weight: 900; font-size: 16px; margin-bottom: 12px; }
+        
+        .btn-add {
+            background: var(--primary); color: white; border: none; padding: 10px;
+            border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer; width: 100%;
+            transition: 0.15s;
+        }
+        .btn-add:active { background: var(--primary-hover); transform: scale(0.98); }
+        .qty-controls {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #f4f4f5; border: 1px solid var(--border); border-radius: 12px; padding: 4px;
+        }
+        .qty-btn {
+            background: white; border: 1px solid var(--border); width: 28px; height: 28px; border-radius: 8px;
+            font-weight: bold; font-size: 16px; color: var(--text); cursor: pointer;
+        }
+
+        /* شريط السلة السفلي */
+        .cart-bar {
+            position: fixed; bottom: 0; left: 0; right: 0; background: white;
+            padding: 12px 16px; box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+            display: flex; justify-content: space-between; align-items: center; z-index: 50;
+            border-top: 1px solid var(--border);
+            border-radius: 20px 20px 0 0;
+        }
+        .checkout-btn {
+            background: var(--primary); color: white; border: none;
+            padding: 12px 24px; border-radius: 14px; font-weight: 700; font-size: 14px;
+            cursor: pointer; display: flex; align-items: center; gap: 8px;
+        }
+
+        /* نافذة إتمام الطلب */
+        .modal {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+            justify-content: center; align-items: flex-end; z-index: 100;
+        }
+        .modal-content {
+            background: white; padding: 22px 20px; border-radius: 24px 24px 0 0;
+            width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto;
+            animation: slideUp 0.25s ease-out;
+        }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        
+        .summary-box { background: #f4f4f5; border: 1px solid var(--border); padding: 12px; border-radius: 12px; margin-bottom: 14px; font-size: 13px; }
+        .summary-item { display: flex; justify-content: space-between; margin-bottom: 6px; border-bottom: 1px dashed #d4d4d8; padding-bottom: 4px; }
+        label { display: block; font-size: 12px; font-weight: 700; margin: 12px 0 5px; color: var(--muted); }
+        input, select {
+            width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 12px;
+            font-size: 14px; outline: none; background: #fafafa; color: var(--text);
+        }
+        input:focus, select:focus { border-color: var(--primary); background: white; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="top-bar">
+        <div class="brand"><span class="brand-logo">TD</span> متجر TD</div>
+        <div class="user-badge" id="user-name">أهلاً حكيم</div>
+    </div>
+    <input type="text" class="search-box" id="search" placeholder="🔍 ابحث عن مادة طبية..." onkeyup="renderProducts()">
+</div>
+
+<div class="categories-title">تصنيفات المتجر</div>
+<div class="categories" id="categories-bar">
+    <div class="cat-chip active" onclick="setCategory('الكل', this)">الكل</div>
+    <div class="cat-chip" onclick="setCategory('حشوات وترميم', this)">حشوات وترميم</div>
+    <div class="cat-chip" onclick="setCategory('مستهلكات', this)">مستهلكات</div>
+    <div class="cat-chip" onclick="setCategory('تخدير وأدوية', this)">تخدير وأدوية</div>
+    <div class="cat-chip" onclick="setCategory('طبعات وقوالب', this)">طبعات وقوالب</div>
+</div>
+
+<div class="grid" id="products-grid"></div>
+
+<div class="cart-bar">
+    <div>
+        <div style="font-size: 12px; color: var(--muted);">إجمالي الفاتورة</div>
+        <div style="font-weight: 900; font-size: 20px; color: var(--text);"><span id="total-price">0.0</span>$</div>
+    </div>
+    <button class="checkout-btn" onclick="openCheckout()">
+        <span>إتمام الطلب</span>
+        <span style="background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 10px;" id="cart-count">0</span>
+    </button>
+</div>
+
+<!-- نافذة الدفع والتأكيد -->
+<div class="modal" id="checkout-modal">
+    <div class="modal-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+            <h3 style="margin:0; color: var(--text); font-weight: 800;">مراجعة وتأكيد الطلب</h3>
+            <span onclick="closeCheckout()" style="font-size: 22px; cursor: pointer; color: var(--muted);">✕</span>
+        </div>
+        
+        <div class="summary-box" id="order-summary"></div>
+        
+        <label>اسم الحكيم وعنوان العيادة</label>
+        <input type="text" id="address" placeholder="مثال: د. ابراهيم - جديدة عرطوز شارع الجلاء">
+        
+        <label>طريقة الدفع</label>
+        <select id="payment-method" onchange="toggleTxId()">
+            <option value="الدفع عند الاستلام">الدفع عند الاستلام</option>
+            <option value="شام كاش">شام كاش</option>
+        </select>
+        
+        <div id="tx-box" style="display:none;">
+            <label>رقم عملية التحويل (شام كاش)</label>
+            <input type="text" id="tx-id" placeholder="أدخل رقم العملية هنا...">
+        </div>
+        
+        <button class="btn-add" style="margin-top: 18px; padding: 14px; font-size: 15px;" onclick="submitOrder()">تأكيد وإرسال الطلب</button>
+    </div>
+</div>
+
+<script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+    
+    if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        const firstName = tg.initDataUnsafe.user.first_name || "";
+        document.getElementById('user-name').innerText = "د. " + firstName;
+    }
+
+    const products = [
+        { id: 1, name: "حشوة ضوئية", price: 25.0, cat: "حشوات وترميم", icon: "🦷" },
+        { id: 2, name: "ماصة لعاب", price: 9.0, cat: "مستهلكات", icon: "🥤" },
+        { id: 3, name: "قفازات طبية لاتكس", price: 6.5, cat: "مستهلكات", icon: "🧤" },
+        { id: 4, name: "بنج أسنان إسباني", price: 18.0, cat: "تخدير وأدوية", icon: "💉" },
