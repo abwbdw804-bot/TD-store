@@ -263,7 +263,7 @@ var uid = 5044776267;
 if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
 uid = window.Telegram.WebApp.initDataUnsafe.user.id;
 }
-    var url = "https://dental-bot-sc88.onrender.com" + uid +
+    var url = "https://dental-bot-sc88.onrender.com/api/order?uid=" + uid +
         "&items=" + encodeURIComponent(items.join("، ")) +
         "&total=" + tot.toFixed(1) +
         "&address=" + encodeURIComponent(address) +
