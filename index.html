@@ -174,12 +174,16 @@
             <option value="شام كاش">شام كاش</option>
         </select>
         
-        <div id="tx-box" style="display:none;">
-            <label>رقم عملية التحويل (شام كاش)</label>
+                <div id="tx-box" style="display:none; background:#f4f4f5; border:1px solid #e4e4e7; padding:12px; border-radius:12px; margin-top:10px;">
+            <div style="font-size:12px; color:#71717a; margin-bottom:6px;">يرجى التحويل إلى كود شام كاش التالي:</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; background:white; padding:8px 10px; border-radius:8px; border:1px dashed #111; gap:6px;">
+                <b id="sham-code" style="font-size:11px; word-break:break-all;">f79870c003adc5f99241b675d5ae2695</b>
+                <button type="button" onclick="copyShamCode()" style="background:#111; color:white; border:none; padding:6px 12px; border-radius:6px; font-size:12px; cursor:pointer; white-space:nowrap;">نسخ</button>
+            </div>
+            <label style="margin-top:10px;">رقم عملية التحويل (شام كاش)</label>
             <input type="text" id="tx-id" placeholder="أدخل رقم العملية هنا...">
         </div>
-        
-        <button class="btn-add" style="margin-top: 18px; padding: 14px; font-size: 15px;" onclick="submitOrder()">تأكيد وإرسال الطلب</button>
+
     </div>
 </div>
 
@@ -245,6 +249,11 @@ function openCheckout() {
 }
 function closeCheckout() { document.getElementById('checkout-modal').style.display = 'none'; }
 function toggleTxId() { document.getElementById('tx-box').style.display = document.getElementById('payment-method').value === 'شام كاش' ? 'block' : 'none'; }
+function copyShamCode() {
+    var code = document.getElementById('sham-code').innerText;
+    navigator.clipboard.writeText(code);
+    alert("✅ تم نسخ كود شام كاش بنجاح!");
+}
 function submitOrder() {
 var address = document.getElementById('address').value.trim();
 var payment = document.getElementById('payment-method').value;
