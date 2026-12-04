@@ -208,15 +208,22 @@
         renderProducts();
         }
 
-        function renderProducts() {
-        const q = document.getElementById('search').value.toLowerCase();
-        const grid = document.getElementById('products-grid');
+            function renderProducts() {
+        var q = document.getElementById('search').value.toLowerCase();
+        var grid = document.getElementById('products-grid');
         grid.innerHTML = '';
-        products.filter(p => (currentCategory === 'الكل' || p.cat === currentCategory) && p.name.toLowerCase().includes(q)).forEach(p => {
-            const qty = cart[p.id] || 0;
-            const btn = qty > 0 
-                ? `<div class="qty-controls"><button class="qty-btn" onclick="changeQty(${p.id}, 1)">+</button><b>${qty}</b><button class="qty-btn" onclick="changeQty(${p.id}, -1)">-</button></div>`
-                : `<button class="btn-add" onclick="changeQty(${p.id}, 1)">+ أضف للسلة</button>`;
+        for (var i = 0; i < products.length; i++) {
+            var p = products[i];
+            if ((currentCategory === 'الكل' || p.cat === currentCategory) && p.name.toLowerCase().indexOf(q) !== -1) {
+                var qty = cart[p.id] || 0;
+                var btn = qty > 0 
+                    ? '<div class="qty-controls"><button class="qty-btn" onclick="changeQty(' + p.id + ', 1)">+</button><b>' + qty + '</b><button class="qty-btn" onclick="changeQty(' + p.id + ', -1)">-</button></div>'
+                    : '<button class="btn-add" onclick="changeQty(' + p.id + ', 1)">+ أضف للسلة</button>';
+                grid.innerHTML += '<div class="card"><div><div class="card-img">' + p.icon + '</div><div class="card-cat">' + p.cat + '</div><div class="card-title">' + p.name + '</div></div><div><div class="card-price">' + p.price.toFixed(1) + '$</div>' + btn + '</div></div>';
+            }
+        }
+    }
+
         grid.innerHTML += `<div class="card"><div><div class="card-img">${p.icon}</div><div class="card-cat">${p.cat}</div><div class="card-title">${p.name}</div></div><div><div class="card-price">${p.price.toFixed(1)}$</div>${btn}</div></div>`;
         });
         }
