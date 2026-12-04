@@ -256,10 +256,8 @@ function copyShamCode() {
     alert("✅ تم نسخ كود شام كاش بنجاح!");
 }
 function submitOrder() {
-var address = document.getElementById('address').value.trim();
 var payment = document.getElementById('payment-method').value;
 var txId = document.getElementById('tx-id').value.trim();
-if (!address) return alert("يرجى إدخال اسم الحكيم والعنوان");
 if (payment === 'شام كاش' && !txId) return alert("يرجى إدخال رقم عملية شام كاش");
 var items = [], tot = 0;
 for (var i = 0; i < products.length; i++) {
@@ -276,7 +274,6 @@ uid = window.Telegram.WebApp.initDataUnsafe.user.id;
     var url = "https://dental-bot-sc88.onrender.com/api/order?uid=" + uid +
         "&items=" + encodeURIComponent(items.join("، ")) +
         "&total=" + tot.toFixed(1) +
-        "&address=" + encodeURIComponent(address) +
         "&payment=" + encodeURIComponent(payment === 'شام كاش' ? 'شام كاش (رقم العملية: ' + txId + ')' : payment);
     var img = new Image();
     img.src = url;
