@@ -246,30 +246,41 @@ function openCheckout() {
 function closeCheckout() { document.getElementById('checkout-modal').style.display = 'none'; }
 function toggleTxId() { document.getElementById('tx-box').style.display = document.getElementById('payment-method').value === 'شام كاش' ? 'block' : 'none'; }
 function submitOrder() {
-    var address = document.getElementById('address').value.trim();
-    var payment = document.getElementById('payment-method').value;
-    var txId = document.getElementById('tx-id').value.trim();
-    if (!address) return alert("يرجى إدخال اسم الحكيم والعنوان");
-    if (payment === 'شام كاش' && !txId) return alert("يرجى إدخال رقم عملية شام كاش");
-    var items = [], tot = 0;
-    for (var i = 0; i < products.length; i++) {
-        var p = products[i], q = cart[p.id] || 0;
-        if (q > 0) {
-            items.push(q > 1 ? p.name + ' (×' + q + ')' : p.name);
-            tot += p.price * q;
-        }
-    }
-    var app = window.Telegram ? window.Telegram.WebApp : null;
-    if (app) {
-        app.sendData(JSON.stringify({
-            items: items.join("، "),
-            total: tot.toFixed(1),
-            address: address,
-            payment: payment === 'شام كاش' ? 'شام كاش (رقم العملية: ' + txId + ')' : payment
-        }));
-    }
+var address = document.getElementById('address').value.trim();
+var payment = document.getElementById('payment-method').value;
+var txId = document.getElementById('tx-id').value.trim();
+if (!address) return alert("يرجى إدخال اسم الحكيم والعنوان");
+if (payment === 'شام كاش' && !txId) return alert("يرجى إدخال رقم عملية شام كاش");
+var items = [], tot = 0;
+for (var i = 0; i < products.length; i++) {
+var p = products[i], q = cart[p.id] || 0;
+if (q > 0) {
+items.push(q > 1 ? p.name + ' (×' + q + ')' : p.name);
+tot += p.price * q;
 }
-
+}
+var uid = 5044776267;
+if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
+uid = window.Telegram.WebApp.initDataUnsafe.user.id;
+}
+var xhr = new XMLHttpRequest();
+xhr.open("POST", "onrender.com", true);
+xhr.setRequestHeader("Content-Type", "application/json");
+xhr.onreadystatechange = function() {
+if (xhr.readyState === 4) {
+alert("✅ تم إرسال طلبك بنجاح!");
+closeCheckout();
+if (window.Telegram && window.Telegram.WebApp) window.Telegram.WebApp.close();
+}
+};
+xhr.send(JSON.stringify({
+uid: uid,
+items: items.join("، "),
+total: tot.toFixed(1),
+address: address,
+payment: payment === 'شام كاش' ? 'شام كاش (رقم العملية: ' + txId + ')' : payment
+}));
+}
 renderProducts();
 </script>
 </body>
