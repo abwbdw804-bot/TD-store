@@ -184,14 +184,94 @@
 <script>
     const tg = window.Telegram.WebApp;
     tg.expand();
-    
     if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-        const firstName = tg.initDataUnsafe.user.first_name || "";
-        document.getElementById('user-name').innerText = "د. " + firstName;
-    }
+        document.getElementById('user-name').innerText = "د. " + (tg.initDataUnsafe.user.first_name || "");
+        }
 
-    const products = [
+        const products = [
         { id: 1, name: "حشوة ضوئية", price: 25.0, cat: "حشوات وترميم", icon: "🦷" },
         { id: 2, name: "ماصة لعاب", price: 9.0, cat: "مستهلكات", icon: "🥤" },
         { id: 3, name: "قفازات طبية لاتكس", price: 6.5, cat: "مستهلكات", icon: "🧤" },
         { id: 4, name: "بنج أسنان إسباني", price: 18.0, cat: "تخدير وأدوية", icon: "💉" },
+        { id: 5, name: "مادة طبع سيليكون", price: 32.0, cat: "طبعات وقوالب", icon: "🧪" },
+        { id: 6, name: "بوند ضوئي الجيل الخامس", price: 15.0, cat: "حشوات وترميم", icon: "💧" }
+        ];
+
+        let cart = {};
+        let currentCategory = 'الكل';
+
+        function setCategory(cat, el) {
+        currentCategory = cat;
+        document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+        renderProducts();
+        }
+
+        function renderProducts() {
+        const q = document.getElementById('search').value.toLowerCase();
+        const grid = document.getElementById('products-grid');
+        grid.innerHTML = '';
+        products.filter(p => (currentCategory === 'الكل' || p.cat === currentCategory) && p.name.toLowerCase().includes(q)).forEach(p => {
+            const qty = cart[p.id] || 0;
+            const btn = qty > 0 
+                ? `<div class="qty-controls"><button class="qty-btn" onclick="changeQty(${p.id}, 1)">+</button><b>${qty}</b><button class="qty-btn" onclick="changeQty(${p.id}, -1)">-</button></div>`
+                : `<button class="btn-add" onclick="changeQty(${p.id}, 1)">+ أضف للسلة</button>`;
+        grid.innerHTML += `<div class="card"><div><div class="card-img">${p.icon}</div><div class="card-cat">${p.cat}</div><div class="card-title">${p.name}</div></div><div><div class="card-price">${p.price.toFixed(1)}$</div>${btn}</div></div>`;
+        });
+        }
+
+        function changeQty(id, delta) {
+        cart[id] = (cart[id] || 0) + delta;
+        if (cart[id] <= 0) delete cart[id];
+        let count = 0, total = 0;
+        for (const [k, q] of Object.entries(cart)) {
+            const p = products.find(i => i.id == k);
+            if (p) { count += q; total += p.price * q; }
+        }
+        document.getElementById('cart-count').innerText = count;
+        document.getElementById('total-price').innerText = total.toFixed(1);
+        renderProducts();
+        }
+
+        function openCheckout() {
+        if (!Object.keys(cart).length) return alert("السلة فارغة!");
+        const el = document.getElementById('order-summary');
+        el.innerHTML = '';
+        let total = 0;
+        for (const [k, q] of Object.entries(cart)) {
+            const p = products.find(i => i.id == k);
+            total += p.price * q;
+            el.innerHTML += `<div class="summary-item"><span>${p.name} (×${q})</span><b>${(p.price*q).toFixed(1)}$</b></div>`;
+        }
+        el.innerHTML += `<div style="text-align:left;font-weight:900;margin-top:8px;">المجموع: ${total.toFixed(1)}$</div>`;
+        document.getElementById('checkout-modal').style.display = 'flex';
+        }
+
+        function closeCheckout() { document.getElementById('checkout-modal').style.display = 'none'; }
+        function toggleTxId() { document.getElementById('tx-box').style.display = document.getElementById('payment-method').value === 'شام كاش' ? 'block' : 'none'; }
+
+        function submitOrder() {
+        const address = document.getElementById('address').value.trim();
+        const payment = document.getElementById('payment-method').value;
+        const txId = document.getElementById('tx-id').value.trim();
+        if (!address) return alert("يرجى إدخال اسم الحكيم والعنوان");
+        if (payment === 'شام كاش' && !txId) return alert("يرجى إدخال رقم عملية شام كاش");
+
+        let items = [], total = 0;
+        for (const [k, q] of Object.entries(cart)) {
+            const p = products.find(i => i.id == k);
+            items.push(q > 1 ? `${p.name} (×${q})` : p.name);
+            total += p.price * q;
+        }
+        tg.sendData(JSON.stringify({
+            items: items.join("، "),
+            total: total.toFixed(1),
+            address: address,
+            payment: payment === 'شام كاش' ? `شام كاش (رقم العملية: ${txId})` : payment
+        }));
+    }
+
+    renderProducts();
+</script>
+</body>
+</html>
