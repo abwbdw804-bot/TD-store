@@ -208,6 +208,67 @@ var cart = {}, currentCategory = 'الكل';
         }
     }
 }
+function setCategory(cat, el) {
+    currentCategory = cat;
+    var c = document.querySelectorAll('.cat-chip');
+    for (var i = 0; i < c.length; i++) c[i].classList.remove('active');
+    el.classList.add('active');
+    renderProducts();
+}
+function changeQty(id, delta) {
+    cart[id] = (cart[id] || 0) + delta;
+    if (cart[id] <= 0) delete cart[id];
+    var cnt = 0, tot = 0;
+    for (var i = 0; i < products.length; i++) {
+        var q = cart[products[i].id] || 0;
+        cnt += q; tot += products[i].price * q;
+    }
+    document.getElementById('cart-count').innerText = cnt;
+    document.getElementById('total-price').innerText = tot.toFixed(1);
+    renderProducts();
+}
+function openCheckout() {
+    var el = document.getElementById('order-summary');
+    el.innerHTML = '';
+    var tot = 0, hasItems = false;
+    for (var i = 0; i < products.length; i++) {
+        var p = products[i], q = cart[p.id] || 0;
+        if (q > 0) {
+            hasItems = true;
+            tot += p.price * q;
+            el.innerHTML += '<div class="summary-item"><span>' + p.name + ' (×' + q + ')</span><b>' + (p.price * q).toFixed(1) + '$</b></div>';
+        }
+    }
+    if (!hasItems) return alert("السلة فارغة!");
+    el.innerHTML += '<div style="text-align:left;font-weight:900;margin-top:8px;">المجموع: ' + tot.toFixed(1) + '$</div>';
+    document.getElementById('checkout-modal').style.display = 'flex';
+}
+function closeCheckout() { document.getElementById('checkout-modal').style.display = 'none'; }
+function toggleTxId() { document.getElementById('tx-box').style.display = document.getElementById('payment-method').value === 'شام كاش' ? 'block' : 'none'; }
+function submitOrder() {
+    var address = document.getElementById('address').value.trim();
+    var payment = document.getElementById('payment-method').value;
+    var txId = document.getElementById('tx-id').value.trim();
+    if (!address) return alert("يرجى إدخال اسم الحكيم والعنوان");
+    if (payment === 'شام كاش' && !txId) return alert("يرجى إدخال رقم عملية شام كاش");
+    var items = [], tot = 0;
+    for (var i = 0; i < products.length; i++) {
+        var p = products[i], q = cart[p.id] || 0;
+        if (q > 0) {
+            items.push(q > 1 ? p.name + ' (×' + q + ')' : p.name);
+            tot += p.price * q;
+        }
+    }
+    var app = window.Telegram ? window.Telegram.WebApp : null;
+    if (app) {
+        app.sendData(JSON.stringify({
+            items: items.join("، "),
+            total: tot.toFixed(1),
+            address: address,
+            payment: payment === 'شام كاش' ? 'شام كاش (رقم العملية: ' + txId + ')' : payment
+        }));
+    }
+}
 
 renderProducts();
 </script>
