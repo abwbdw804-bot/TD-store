@@ -266,13 +266,17 @@ uid = window.Telegram.WebApp.initDataUnsafe.user.id;
 var xhr = new XMLHttpRequest();
 xhr.open("POST", "https://dental-bot-sc88.onrender.com/api/order", true);
 xhr.setRequestHeader("Content-Type", "application/json");
-xhr.onreadystatechange = function() {
-if (xhr.readyState === 4) {
-alert("✅ تم إرسال طلبك بنجاح!");
-closeCheckout();
-if (window.Telegram && window.Telegram.WebApp) window.Telegram.WebApp.close();
-}
-};
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4) {
+            if (xhr.status === 200) {
+                alert("✅ تم إرسال طلبك بنجاح!");
+                closeCheckout();
+                if (window.Telegram && window.Telegram.WebApp) window.Telegram.WebApp.close();
+            } else {
+                alert("⚠️ تعذر الاتصال بالسيرفر، تأكد من الإنترنت وحاول مرة أخرى (" + xhr.status + ")");
+            }
+        }
+    };
 xhr.send(JSON.stringify({
 uid: uid,
 items: items.join("، "),
