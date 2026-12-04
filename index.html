@@ -279,6 +279,10 @@ tot += p.price * q;
     var img = new Image();
     img.src = url;
     alert("✅ تم إرسال طلبك بنجاح!");
+    cart = {};
+    document.getElementById('cart-count').innerText = '0';
+    document.getElementById('total-price').innerText = '0.0';
+    renderProducts();
     closeCheckout();
     if (window.Telegram && window.Telegram.WebApp) window.Telegram.WebApp.close();
 }
