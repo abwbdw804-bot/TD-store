@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>متجر TD لمواد الأسنان</title>
-    <script src="https://telegram.org‏js/telegram-web-app.js"></script>
+    <script src="https://telegram.org‏/js/telegram-web-app.js"></script>
 
 
     <style>
@@ -194,14 +194,20 @@ var products = [
     { id: 5, name: "مادة طبع سيليكون", price: 32.0, cat: "طبعات وقوالب", icon: "🧪" },
     { id: 6, name: "بوند ضوئي الجيل الخامس", price: 15.0, cat: "حشوات وترميم", icon: "💧" }
 ];
-var cart = {}, currentCategory = 'الكل';
-function setCategory(cat, el) { /* تصفية المنتجات حسب الفئة */ }
-function renderProducts() { /* رسم وتحديث قائمة المنتجات في الواجهة */ }
-function changeQty(id, delta) { /* تعديل الكميات وإجمالي السلة */ }
-function openCheckout() { /* فتح نافذة تأكيد الطلب */ }
-function closeCheckout() { document.getElementById('checkout-modal').style.display = 'none'; }
-function toggleTxId() { /* إظهار أو إخفاء حقل رقم عملية الدفع */ }
-function submitOrder() { /* إرسال الطلب عبر تليجرام أو عرضه */ }
+var cart = {}, currentCategory = 'function renderProducts() {
+    var q = document.getElementById('search').value.toLowerCase();
+    var g = document.getElementById('products-grid');
+    g.innerHTML = '';
+    for (var i = 0; i < products.length; i++) {
+        var p = products[i];
+        if ((currentCategory === 'الكل' || p.cat === currentCategory) && p.name.toLowerCase().indexOf(q) !== -1) {
+            var qty = cart[p.id] || 0;
+            var b = qty > 0 ? '<div class="qty-controls"><button class="qty-btn" onclick="changeQty(' + p.id + ',1)">+</button><b>' + qty + '</b><button class="qty-btn" onclick="changeQty(' + p.id + ',-1)">-</button></div>' : '<button class="btn-add" onclick="changeQty(' + p.id + ',1)">+ أضف للسلة</button>';
+            g.innerHTML += '<div class="card"><div><div class="card-img">' + p.icon + '</div><div class="card-cat">' + p.cat + '</div><div class="card-title">' + p.name + '</div></div><div><div class="card-price">' + p.price.toFixed(1) + '$</div>' + b + '</div></div>';
+        }
+    }
+}
+
 renderProducts();
 </script>
 </body>
