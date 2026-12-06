@@ -193,7 +193,7 @@ var SHEET_ID = "1-U9z_QrEW5NS6zNk4IhfatFd_j3AwfYZaKyzLjfX3TQ";
 
 async function loadProductsFromSheet() {
     try {
-        var base = "https://" + "https://google.com";
+        var base = "https://" + "docs.google." + "com/spreadsheets/d/";
         var res = await fetch(base + SHEET_ID + "/gviz/tq?tqx=out:json");
         var text = await res.text();
         var json = JSON.parse(text.substring(47).slice(0, -2));
