@@ -188,14 +188,38 @@
 <script>
 var tg = window.Telegram ? window.Telegram.WebApp : null;
 if (tg) { tg.expand(); if (tg.initDataUnsafe && tg.initDataUnsafe.user) { document.getElementById('user-name').innerText = "د. " + (tg.initDataUnsafe.user.first_name || ""); } }
-var products = [
-    { id: 1, name: "حشوة ضوئية", price: 25.0, cat: "حشوات وترميم", icon: "🦷" },
-    { id: 2, name: "ماصة لعاب", price: 9.0, cat: "مستهلكات", icon: "🥤" },
-    { id: 3, name: "قفازات طبية لاتكس", price: 6.5, cat: "مستهلكات", icon: "🧤" },
-    { id: 4, name: "بنج أسنان إسباني", price: 18.0, cat: "تخدير وأدوية", icon: "💉" },
-    { id: 5, name: "مادة طبع سيليكون", price: 32.0, cat: "طبعات وقوالب", icon: "🧪" },
-    { id: 6, name: "بوند ضوئي الجيل الخامس", price: 15.0, cat: "حشوات وترميم", icon: "💧" }
-];
+var products = [];
+var SHEET_ID = "1-U9z_QrEW5NS6zNk4IhfatFd_j3AwfYZaKyzLjfX3TQ";
+
+async function loadProductsFromSheet() {
+    try {
+        var base = "https://" + "https://google.com";
+        var res = await fetch(base + SHEET_ID + "/gviz/tq?tqx=out:json");
+        var text = await res.text();
+        var json = JSON.parse(text.substring(47).slice(0, -2));
+        var rows = json.table.rows;
+        products = [];
+        for (var i = 0; i < rows.length; i++) {
+            var r = rows[i].c;
+            if (!r || !r[0] || !r[0].v) continue;
+            var name = String(r[0].v).trim();
+            if (name === "اسم المادة") continue;
+            products.push({
+                id: i + 1,
+                name: name,
+                price: r[1] ? parseFloat(r[1].v) || 0 : 0,
+                cat: r[2] && r[2].v ? String(r[2].v).trim() : "عام",
+                img: r[3] && r[3].v ? String(r[3].v).trim() : "🦷",
+                pts: r[4] ? parseInt(r[4].v) || 0 : 0
+            });
+        }
+        renderProducts();
+    } catch (e) {
+        console.error("Sheet load error:", e);
+    }
+}
+loadProductsFromSheet();
+
 var cart = {}, currentCategory = 'الكل';
      function renderProducts() {
     var q = document.getElementById('search').value.toLowerCase();
