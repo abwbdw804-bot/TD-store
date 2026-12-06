@@ -264,10 +264,16 @@ items.push(q > 1 ? p.name + ' (×' + q + ')' : p.name);
 tot += p.price * q;
 }
 }
-         var uid = 0;
+             var uid = 0;
     try {
         var params = new URLSearchParams(window.location.search);
-        uid = parseInt(params.get('uid')) || 0;
+        var urlUid = parseInt(params.get('uid')) || 0;
+        if (urlUid > 0) {
+            localStorage.setItem('td_user_uid', urlUid);
+            uid = urlUid;
+        } else {
+            uid = parseInt(localStorage.getItem('td_user_uid')) || 0;
+        }
     } catch(e) {}
     var url = "https://dental-bot-sc88.onrender.com/api/order?uid=" + uid +
         "&items=" + encodeURIComponent(items.join("، ")) +
