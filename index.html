@@ -192,6 +192,28 @@
 <script>
 var tg = window.Telegram ? window.Telegram.WebApp : null;
 if (tg) { tg.expand(); if (tg.initDataUnsafe && tg.initDataUnsafe.user) { document.getElementById('user-name').innerText = "د. " + (tg.initDataUnsafe.user.first_name || ""); } }
+var currentUserPts = 0;
+function initUserPoints() {
+    var params = new URLSearchParams(window.location.search);
+    var uid = parseInt(params.get('uid')) || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : 0) || parseInt(localStorage.getItem('td_user_uid')) || 0;
+    if (uid > 0) localStorage.setItem('td_user_uid', uid);
+    
+    var urlPts = parseInt(params.get('pts'));
+    if (!isNaN(urlPts)) {
+        currentUserPts = urlPts;
+        document.getElementById('user-pts').innerText = currentUserPts;
+    }
+    
+    if (uid > 0) {
+        fetch("https://dental-bot-sc88.onrender.com" + uid)
+            .then(r => r.json())
+            .then(d => {
+                currentUserPts = d.points || 0;
+                document.getElementById('user-pts').innerText = currentUserPts;
+            }).catch(e => console.error(e));
+    }
+}
+initUserPoints();
 var products = [];
 var SHEET_ID = "1-U9z_QrEW5NS6zNk4IhfatFd_j3AwfYZaKyzLjfX3TQ";
 
