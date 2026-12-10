@@ -326,14 +326,7 @@ if (payment === 'شام كاش' && !txId) return alert("يرجى إدخال رق
         }
     }
     if (spentPts > currentUserPts) return alert("⚠️ نقاطك (" + currentUserPts + ") لا تكفي (المطلوب: " + spentPts + ")");
-
-var p = products[i], q = cart[p.id] || 0;
-if (q > 0) {
-items.push(q > 1 ? p.name + ' (×' + q + ')' : p.name);
-tot += p.price * q; totalPts += (p.pts || 0) * q;
-}
-}
-             var uid = 0;
+    var uid = 0;
     try {
         var params = new URLSearchParams(window.location.search);
         var urlUid = parseInt(params.get('uid')) || 0;
