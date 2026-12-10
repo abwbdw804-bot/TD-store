@@ -263,7 +263,8 @@ var cart = {}, currentCategory = 'الكل';
                 if (driveMatch) imgSrc = "https://" + "drive.google." + "com/thumbnail?id=" + driveMatch[1] + "&sz=w400";
                 imgHtml = '<img src="' + imgSrc + '" style="width:100%; height:95px; object-fit:contain; border-radius:8px;">';
             }
-            g.innerHTML += '<div class="card"><div class="card-img">' + imgHtml + '</div><div class="card-title">' + p.name + '</div><div class="card-price">' + p.price + ' $</div><div class="card-pts">⭐ +' + (p.pts || 0) + ' نقطة</div><div class="card-actions">' + (qty > 0 ? '<button class="btn-qty" onclick="changeQty(' + p.id + ',-1)">-</button><span>' + qty + '</span><button class="btn-qty" onclick="changeQty(' + p.id + ',1)">+</button>' : '<button class="btn-add" onclick="changeQty(' + p.id + ',1)">إضافة +</button>') + '</div></div>';
+            var ptsTag = (p.cat === 'نقاطك مواد') ? '<div class="card-pts" style="color:#b45309;font-weight:bold;">🎁 مطلوب: ' + (p.pts || 0) + ' نقطة</div>' : '<div class="card-pts">⭐ +' + (p.pts || 0) + ' نقطة</div>';
+            g.innerHTML += '<div class="card"><div class="card-img">' + imgHtml + '</div><div class="card-title">' + p.name + '</div><div class="card-price">' + p.price + ' $</div>' + ptsTag + '<div class="card-actions">' + (qty > 0 ? '<button class="btn-qty" onclick="changeQty(' + p.id + ',-1)">-</button><span>' + qty + '</span><button class="btn-qty" onclick="changeQty(' + p.id + ',1)">+</button>' : '<button class="btn-add" onclick="changeQty(' + p.id + ',1)">إضافة +</button>') + '</div></div>';
 
         }
     }
