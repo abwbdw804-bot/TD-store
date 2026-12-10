@@ -315,8 +315,18 @@ function submitOrder() {
 var payment = document.getElementById('payment-method').value;
 var txId = document.getElementById('tx-id').value.trim();
 if (payment === 'شام كاش' && !txId) return alert("يرجى إدخال رقم عملية شام كاش");
-var items = [], tot = 0, totalPts = 0;
-for (var i = 0; i < products.length; i++) {
+    var items = [], tot = 0, earnedPts = 0, spentPts = 0;
+    for (var i = 0; i < products.length; i++) {
+        var p = products[i], q = cart[p.id] || 0;
+        if (q > 0) {
+            items.push(q > 1 ? p.name + ' (×' + q + ')' : p.name);
+            tot += p.price * q;
+            if (p.cat === 'نقاطك مواد') spentPts += (p.pts || 0) * q;
+            else earnedPts += (p.pts || 0) * q;
+        }
+    }
+    if (spentPts > currentUserPts) return alert("⚠️ نقاطك (" + currentUserPts + ") لا تكفي (المطلوب: " + spentPts + ")");
+
 var p = products[i], q = cart[p.id] || 0;
 if (q > 0) {
 items.push(q > 1 ? p.name + ' (×' + q + ')' : p.name);
@@ -336,7 +346,7 @@ tot += p.price * q; totalPts += (p.pts || 0) * q;
     } catch(e) {}
     var url = "https://dental-bot-sc88.onrender.com/api/order?uid=" + uid +
         "&items=" + encodeURIComponent(items.join("، ")) +
-        "&total=" + tot.toFixed(1) + "&pts=" + totalPts +
+        "&total=" + tot.toFixed(1) + "&pts=" + earnedPts + "&spent_pts=" + spentPts +
         "&payment=" + encodeURIComponent(payment === 'شام كاش' ? 'شام كاش (رقم العملية: ' + txId + ')' : payment);
     var img = new Image();
     img.src = url;
@@ -347,6 +357,8 @@ tot += p.price * q; totalPts += (p.pts || 0) * q;
     renderProducts();
     closeCheckout();
     if (window.Telegram && window.Telegram.WebApp) window.Telegram.WebApp.close();
+    currentUserPts = Math.max(0, currentUserPts - spentPts) + earnedPts;
+    document.getElementById('user-pts').innerText = currentUserPts;
 }
 renderProducts();
 </script>
